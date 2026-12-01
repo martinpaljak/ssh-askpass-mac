@@ -28,6 +28,7 @@ The app goes to `/Applications/SSHAskpass.app`. Everything below assumes that pa
 
 ```sh
 brew tap martinpaljak/ssh-askpass-mac https://github.com/martinpaljak/ssh-askpass-mac
+brew trust --cask martinpaljak/ssh-askpass-mac/ssh-askpass-mac
 brew install --cask ssh-askpass-mac
 ```
 
