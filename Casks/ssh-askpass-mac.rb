@@ -24,8 +24,6 @@ cask "ssh-askpass-mac" do
                    must_succeed: false
   end
 
-  uninstall launchctl: "com.hardssh.ssh-askpass-mac"
-
   zap trash: [
     "~/Library/LaunchAgents/com.hardssh.ssh-askpass-mac.plist",
     "~/Library/Preferences/com.hardssh.ssh-askpass-mac.plist",
