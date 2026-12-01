@@ -1,9 +1,0 @@
-#!/bin/sh
-# SPDX-FileCopyrightText: 2022 Lukas Zronek
-# SPDX-License-Identifier: BSD-2-Clause
-#
-# set-ssh-askpass
-# This file is part of ssh-askpass-mac
-
-launchctl setenv SSH_ASKPASS /Applications/SSHAskpass.app/Contents/MacOS/ssh-askpass
-launchctl setenv SSH_ASKPASS_REQUIRE force

@@ -5,8 +5,14 @@
 	<key>Label</key>
 	<string>com.hardssh.ssh-askpass-mac</string>
 
-	<key>Program</key>
-	<string>/Applications/SSHAskpass.app/Contents/Resources/set-ssh-askpass</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Applications/SSHAskpass.app/Contents/MacOS/ssh-askpass</string>
+		<string>--setenv</string>
+	</array>
+
+	<key>AssociatedBundleIdentifiers</key>
+	<string>com.hardssh.ssh-askpass-mac</string>
 
 	<key>RunAtLoad</key>
 	<true/>

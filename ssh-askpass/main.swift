@@ -29,6 +29,27 @@
 
 import Cocoa
 
+// The Launch Agent runs "ssh-askpass --setenv" at login: point SSH_ASKPASS of
+// the login session at this executable, then exit without a dialog. It runs
+// this signed executable, not a script, so Login Items shows the app.
+if CommandLine.arguments.count == 2 && CommandLine.arguments[1] == "--setenv" {
+    var status: Int32 = 0
+    for (name, value) in [("SSH_ASKPASS", Bundle.main.executablePath!), ("SSH_ASKPASS_REQUIRE", "force")] {
+        let launchctl = Process()
+        launchctl.executableURL = URL(fileURLWithPath: "/bin/launchctl")
+        launchctl.arguments = ["setenv", name, value]
+        do {
+            try launchctl.run()
+            launchctl.waitUntilExit()
+            if launchctl.terminationStatus != 0 { status = 1 }
+        } catch {
+            FileHandle.standardError.write("launchctl: \(error)\n".data(using: .utf8)!)
+            status = 1
+        }
+    }
+    exit(status)
+}
+
 let promptEnv = ProcessInfo.processInfo.environment["SSH_ASKPASS_PROMPT"];
 
 // Preferences when not set with defaults write, see README.md
