@@ -28,21 +28,21 @@ class SshAskpassMac < Formula
     # Developer ID build, run make install in a checkout (see the Makefile).
     ENV["DEVELOPER_DIR"] = MacOS::Xcode.prefix.to_s
     system "make"
-    prefix.install "build/Release/ssh-askpass.app"
+    prefix.install "build/Release/SSHAskpass.app"
   end
 
   def caveats
     <<~EOS
       Copy the app to /Applications (again after each upgrade):
-        rm -rf /Applications/ssh-askpass.app
-        ditto #{opt_prefix}/ssh-askpass.app /Applications/ssh-askpass.app
+        rm -rf /Applications/SSHAskpass.app
+        ditto #{opt_prefix}/SSHAskpass.app /Applications/SSHAskpass.app
       To set SSH_ASKPASS for the whole login session, load its Launch Agent:
-        ln -s /Applications/ssh-askpass.app/Contents/Resources/com.hardssh.ssh-askpass-mac.plist ~/Library/LaunchAgents/
+        ln -s /Applications/SSHAskpass.app/Contents/Resources/com.hardssh.ssh-askpass-mac.plist ~/Library/LaunchAgents/
         launchctl load -w ~/Library/LaunchAgents/com.hardssh.ssh-askpass-mac.plist
     EOS
   end
 
   test do
-    assert_predicate prefix/"ssh-askpass.app/Contents/MacOS/ssh-askpass", :executable?
+    assert_predicate prefix/"SSHAskpass.app/Contents/MacOS/ssh-askpass", :executable?
   end
 end

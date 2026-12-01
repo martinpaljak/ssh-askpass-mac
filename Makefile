@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Martin Paljak
 # SPDX-License-Identifier: BSD-2-Clause
 #
-# make          build build/Release/ssh-askpass.app, signed ad hoc
+# make          build build/Release/SSHAskpass.app, signed ad hoc
 # make TEAMID=XXXXXXXXXX   signed with the Developer ID Application
 #               certificate of that team, with a secure timestamp, as
 #               notarization needs
@@ -10,7 +10,7 @@
 # make reuse    check SPDX license and copyright information (reuse lint)
 # make clean
 
-APP = build/Release/ssh-askpass.app
+APP = build/Release/SSHAskpass.app
 DEST = /Applications
 
 # The keychain remembers "Always Allow" by the designated requirement. Ad hoc,
@@ -35,8 +35,8 @@ build:
 	xcodebuild -project ssh-askpass.xcodeproj -configuration Release SYMROOT=build $(SIGNING)
 
 install: build
-	rm -rf "$(DEST)/ssh-askpass.app"
-	ditto "$(APP)" "$(DEST)/ssh-askpass.app"
+	rm -rf "$(DEST)/SSHAskpass.app"
+	ditto "$(APP)" "$(DEST)/SSHAskpass.app"
 
 verify:
 	codesign --verify --strict --verbose=2 "$(APP)"

@@ -5,6 +5,6 @@
 # set-ssh-askpass
 # This file is part of ssh-askpass-mac
 
-launchctl setenv SSH_ASKPASS /Applications/ssh-askpass.app/Contents/MacOS/ssh-askpass
+launchctl setenv SSH_ASKPASS /Applications/SSHAskpass.app/Contents/MacOS/ssh-askpass
 launchctl setenv SSH_ASKPASS_REQUIRE force
 launchctl stop com.openssh.ssh-agent

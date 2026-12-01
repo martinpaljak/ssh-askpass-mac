@@ -22,15 +22,15 @@ Use it as the confirmation dialog for keys added with [ssh-add -c](https://man.o
 
 ## Install
 
-The app goes to `/Applications/ssh-askpass.app`. Everything below assumes that path.
+The app goes to `/Applications/SSHAskpass.app`. Everything below assumes that path.
 
 ### Homebrew
 
 ```sh
 brew tap martinpaljak/ssh-askpass-mac https://github.com/martinpaljak/ssh-askpass-mac
 brew install --HEAD martinpaljak/ssh-askpass-mac/ssh-askpass-mac
-rm -rf /Applications/ssh-askpass.app
-ditto "$(brew --prefix)/opt/ssh-askpass-mac/ssh-askpass.app" /Applications/ssh-askpass.app
+rm -rf /Applications/SSHAskpass.app
+ditto "$(brew --prefix)/opt/ssh-askpass-mac/SSHAskpass.app" /Applications/SSHAskpass.app
 ```
 
 Homebrew can't write to `/Applications`, so you copy the app yourself, again after each `brew upgrade --fetch-HEAD`. The Homebrew build is signed ad hoc: macOS asks again for keychain access after each upgrade. Use `make` for a signed build.
@@ -47,7 +47,7 @@ make TEAMID=XXXXXXXXXX install
 
 | Target | What it does |
 |---|---|
-| `make` | build `build/Release/ssh-askpass.app` |
+| `make` | build `build/Release/SSHAskpass.app` |
 | `make install` | build and copy to `/Applications` |
 | `make verify` | check the signature, show the designated requirement |
 | `make reuse` | check license and copyright information with [reuse](https://reuse.software) |
@@ -63,7 +63,7 @@ make TEAMID=XXXXXXXXXX install
 The Launch Agent sets `SSH_ASKPASS` and `SSH_ASKPASS_REQUIRE=force` with `launchctl setenv` at login, and restarts the system `ssh-agent` so it picks them up:
 
 ```sh
-ln -s /Applications/ssh-askpass.app/Contents/Resources/com.hardssh.ssh-askpass-mac.plist ~/Library/LaunchAgents/
+ln -s /Applications/SSHAskpass.app/Contents/Resources/com.hardssh.ssh-askpass-mac.plist ~/Library/LaunchAgents/
 launchctl load -w ~/Library/LaunchAgents/com.hardssh.ssh-askpass-mac.plist
 ```
 

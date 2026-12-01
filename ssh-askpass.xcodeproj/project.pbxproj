@@ -22,7 +22,7 @@
 
 /* Begin PBXFileReference section */
 		80BBEF5F215642E00075528C /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
-		80CD09E820D2A7410091E6DC /* ssh-askpass.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "ssh-askpass.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		80CD09E820D2A7410091E6DC /* SSHAskpass.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SSHAskpass.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1D1A5C0300000000000F002 /* MessageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageView.swift; sourceTree = "<group>"; };
 		A1D1A5C0300000000000F001 /* DialogScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialogScreen.swift; sourceTree = "<group>"; };
 		80CD09EB20D2A7410091E6DC /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -59,7 +59,7 @@
 		80CD09E920D2A7410091E6DC /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				80CD09E820D2A7410091E6DC /* ssh-askpass.app */,
+				80CD09E820D2A7410091E6DC /* SSHAskpass.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -109,7 +109,7 @@
 			);
 			name = "ssh-askpass";
 			productName = "ssh-askpass";
-			productReference = 80CD09E820D2A7410091E6DC /* ssh-askpass.app */;
+			productReference = 80CD09E820D2A7410091E6DC /* SSHAskpass.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -328,7 +328,9 @@
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				MARKETING_VERSION = 3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.hardssh.ssh-askpass-mac";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = SSHAskpass;
+				EXECUTABLE_NAME = "ssh-askpass";
+				PRODUCT_MODULE_NAME = ssh_askpass;
 				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
@@ -353,7 +355,9 @@
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				MARKETING_VERSION = 3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.hardssh.ssh-askpass-mac";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = SSHAskpass;
+				EXECUTABLE_NAME = "ssh-askpass";
+				PRODUCT_MODULE_NAME = ssh_askpass;
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;

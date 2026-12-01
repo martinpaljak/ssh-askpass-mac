@@ -15,7 +15,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "80CD09E720D2A7410091E6DC"
-               BuildableName = "ssh-askpass.app"
+               BuildableName = "SSHAskpass.app"
                BlueprintName = "ssh-askpass"
                ReferencedContainer = "container:ssh-askpass.xcodeproj">
             </BuildableReference>
@@ -46,7 +46,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "80CD09E720D2A7410091E6DC"
-            BuildableName = "ssh-askpass.app"
+            BuildableName = "SSHAskpass.app"
             BlueprintName = "ssh-askpass"
             ReferencedContainer = "container:ssh-askpass.xcodeproj">
          </BuildableReference>
@@ -159,7 +159,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "80CD09E720D2A7410091E6DC"
-            BuildableName = "ssh-askpass.app"
+            BuildableName = "SSHAskpass.app"
             BlueprintName = "ssh-askpass"
             ReferencedContainer = "container:ssh-askpass.xcodeproj">
          </BuildableReference>

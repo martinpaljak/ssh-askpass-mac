@@ -6,7 +6,7 @@
 	<string>com.hardssh.ssh-askpass-mac</string>
 
 	<key>Program</key>
-	<string>/Applications/ssh-askpass.app/Contents/Resources/set-ssh-askpass</string>
+	<string>/Applications/SSHAskpass.app/Contents/Resources/set-ssh-askpass</string>
 
 	<key>RunAtLoad</key>
 	<true/>
