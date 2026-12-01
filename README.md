@@ -18,7 +18,7 @@ Use it as the confirmation dialog for keys added with [ssh-add -c](https://man.o
 * The dialog type comes only from `SSH_ASKPASS_PROMPT`. The original guessed it from 7 patterns of OpenSSH's prompt text.
 * The keychain only **pre-fills** the field. The original answered a matching prompt from the keychain with no dialog at all.
 * Password AutoFill from the Passwords app, and an eye after the field that shows the text while you hold it.
-* Bundle ID `com.hardssh.ssh-askpass-mac`, Homebrew formula, `make` build with Developer ID signing.
+* Bundle ID `com.hardssh.ssh-askpass-mac`, Homebrew cask, `make` build with Developer ID signing.
 
 ## Install
 
@@ -28,12 +28,10 @@ The app goes to `/Applications/SSHAskpass.app`. Everything below assumes that pa
 
 ```sh
 brew tap martinpaljak/ssh-askpass-mac https://github.com/martinpaljak/ssh-askpass-mac
-brew install --HEAD martinpaljak/ssh-askpass-mac/ssh-askpass-mac
-rm -rf /Applications/SSHAskpass.app
-ditto "$(brew --prefix)/opt/ssh-askpass-mac/SSHAskpass.app" /Applications/SSHAskpass.app
+brew install --cask ssh-askpass-mac
 ```
 
-Homebrew can't write to `/Applications`, so you copy the app yourself, again after each `brew upgrade --fetch-HEAD`. The Homebrew build is signed ad hoc: macOS asks again for keychain access after each upgrade. Use `make` for a signed build.
+The cask installs the notarized release to `/Applications`.
 
 ### From source
 
