@@ -6,12 +6,16 @@
 #               certificate of that team, with a secure timestamp, as
 #               notarization needs
 # make install  copy the app to /Applications (same TEAMID rules)
+# make zip      pack the app into build/SSHAskpass.zip (same TEAMID rules)
+# make notarize zip, notarize with Apple, staple, zip again (needs TEAMID
+#               and a notarytool keychain profile, NOTARY=notary)
 # make verify   check the signature and show the designated requirement
 # make reuse    check SPDX license and copyright information (reuse lint)
 # make clean
 
 APP = build/Release/SSHAskpass.app
 DEST = /Applications
+NOTARY = notary
 
 # The keychain remembers "Always Allow" by the designated requirement. Ad hoc,
 # that is the hash of this build; signed, it is the bundle ID and the team ID,
@@ -27,7 +31,7 @@ ifneq (,$(findstring CommandLineTools,$(shell xcode-select -p 2>/dev/null)))
 export DEVELOPER_DIR ?= /Applications/Xcode.app/Contents/Developer
 endif
 
-.PHONY: all build install verify reuse clean
+.PHONY: all build install zip notarize verify reuse clean
 
 all: build
 
@@ -37,6 +41,14 @@ build:
 install: build
 	rm -rf "$(DEST)/SSHAskpass.app"
 	ditto "$(APP)" "$(DEST)/SSHAskpass.app"
+
+zip: build
+	ditto -c -k --keepParent "$(APP)" build/SSHAskpass.zip
+
+notarize: zip
+	xcrun notarytool submit build/SSHAskpass.zip --keychain-profile $(NOTARY) --wait
+	xcrun stapler staple "$(APP)"
+	ditto -c -k --keepParent "$(APP)" build/SSHAskpass.zip
 
 verify:
 	codesign --verify --strict --verbose=2 "$(APP)"
