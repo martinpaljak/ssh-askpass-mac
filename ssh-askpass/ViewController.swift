@@ -30,31 +30,133 @@
 
 import Cocoa
 
+// Calls onHold(true) on mouse down and onHold(false) on release
+class HoldButton: NSButton {
+    var onHold: ((Bool) -> Void)?
+
+    override func mouseDown(with event: NSEvent) {
+        onHold?(true)
+        super.mouseDown(with: event) // tracks until the mouse is released
+        onHold?(false)
+    }
+}
+
 class ViewController: NSViewController {
     
     @IBOutlet weak var infoTextField: NSTextField!
     @IBOutlet weak var passwordTextField: NSSecureTextField!
-    @IBOutlet weak var keychainCheckBox: NSButtonCell!
     @IBOutlet weak var cancelButton: NSButton!
     @IBOutlet weak var okButton: NSButton!
-    
-    let sshKeychain = SSHKeychain.shared
+
     let sshAskpass = SSHAskpass.shared
+    var accountField: NSTextField?
+    var saveCheckBox: NSButton?
+    // the account the password field was pre-filled for
+    var storedAccount: String?
+    // lies over the password field and shows its text while the eye is held
+    var plainTextField: NSTextField?
+    var passwordRow: NSStackView?
+    // the password field, or its row with the eye
+    var passwordView: NSView {
+        return passwordRow ?? passwordTextField
+    }
+
+    var password: String {
+        return passwordTextField.stringValue
+    }
     var timeout = 0
     var timer: Timer?
-    
-#if swift(>=4.2)
-    let cautionName = NSImage.cautionName
-#else
-    let cautionName = NSImage.Name.caution
-#endif
+    var cancelTitle = "Cancel"
+
+    override func viewWillAppear() {
+        super.viewWillAppear()
+        fitWindow()
+        view.window?.center()
+    }
+
+    // The window takes the size of its content, keeping its top edge: it
+    // never keeps the storyboard size or the size before a field was hidden.
+    func fitWindow() {
+        guard let window = view.window else {
+            return
+        }
+        view.layoutSubtreeIfNeeded()
+        var frame = window.frameRect(forContentRect: NSRect(origin: .zero, size: view.fittingSize))
+        frame.origin.x = window.frame.origin.x
+        frame.origin.y = window.frame.maxY - frame.height
+        window.setFrame(frame, display: true)
+    }
+
+    // A press meant for another app must not answer a dialog that has just
+    // come up. For the delay preference in milliseconds (500 if unset, 0 for
+    // none) from the moment the window takes keyboard input, the buttons are
+    // disabled and AskpassApplication drops keyboard events and mouse presses.
+    // Text input still takes typing: there only Return, Enter and Escape are
+    // dropped.
+    var pressDelay: TimeInterval {
+        return Double(max(UserDefaults.standard.integer(forKey: "delay"), 0)) / 1000
+    }
+    var keyObserver: NSObjectProtocol?
+    var enableTimer: Timer?
 
     override func viewDidAppear() {
-        // set first responder to allow closing window with escape key
+        super.viewDidAppear()
+        focus()
+        guard pressDelay > 0, let window = view.window else {
+            return
+        }
+        setButtonsEnabled(false)
+        if window.isKeyWindow {
+            startPressDelay()
+        } else {
+            keyObserver = NotificationCenter.default.addObserver(forName: NSWindow.didBecomeKeyNotification, object: window, queue: nil) { [weak self] _ in
+                self?.startPressDelay()
+            }
+        }
+    }
+
+    func startPressDelay() {
+        if let observer = keyObserver {
+            NotificationCenter.default.removeObserver(observer)
+            keyObserver = nil
+        }
+        // Each dropped event starts the delay again, so it ends only when
+        // the keyboard and the mouse pause.
+        if UserDefaults.standard.bool(forKey: "delayRestart") {
+            app?.onDroppedEvent = { [weak self] in self?.blockPresses() }
+        }
+        app?.passesTyping = sshAskpass.type == .input
+        blockPresses()
+    }
+
+    var app: AskpassApplication? {
+        return NSApp as? AskpassApplication
+    }
+
+    func setButtonsEnabled(_ enabled: Bool) {
+        okButton.isEnabled = enabled
+        cancelButton.isEnabled = enabled
+    }
+
+    // Drops events and keeps the buttons disabled for pressDelay from now.
+    func blockPresses() {
+        app?.ignorePressesUntil = ProcessInfo.processInfo.systemUptime + pressDelay
+        enableTimer?.invalidate()
+        enableTimer = Timer.scheduledTimer(withTimeInterval: pressDelay, repeats: false) { [weak self] _ in
+            self?.setButtonsEnabled(true)
+            self?.focus() // a disabled button refuses focus
+        }
+    }
+
+    // set first responder to allow closing window with escape key
+    func focus() {
         switch self.sshAskpass.type {
         case .confirmation, .information:
             self.view.window?.makeFirstResponder(cancelButton)
-        default: break // passwordTextField is first responder by default
+        case .input:
+            if !(self.view.window?.firstResponder is NSText) {
+                self.view.window?.makeFirstResponder(passwordTextField)
+            }
         }
     }
 
@@ -70,7 +172,7 @@ class ViewController: NSViewController {
             if self.timeout > 0 {
                 timer?.invalidate()
                 timer = nil
-                cancelButton.title = "Cancel"
+                cancelButton.title = cancelTitle
             }
             if self.view.window?.firstResponder === cancelButton {
                 self.view.window?.makeFirstResponder(okButton)
@@ -84,18 +186,20 @@ class ViewController: NSViewController {
         }
     }
 
-    func startCountdown() {
-        updateCounter() // Set the initial title
-
-        // Schedule a timer to update the countdown every second
+    // Seconds until the dialog cancels itself: SSH_ASKPASS_TIMEOUT if set
+    // (0 for none), else the timeout preference.
+    func startCountdownIfAsked() {
+        timeout = ProcessInfo.processInfo.environment["SSH_ASKPASS_TIMEOUT"].flatMap { Int($0) }
+            ?? UserDefaults.standard.integer(forKey: "timeout")
+        guard timeout > 0 else {
+            return
+        }
+        updateCounter()
         timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             guard let self = self else { return }
-
             self.timeout -= 1
             if self.timeout <= 0 {
-                self.timer?.invalidate()
-                self.timer = nil
-                self.cancel(self) // Cancel the dialog when timeout reaches zero
+                self.cancel(self)
             } else {
                 self.updateCounter()
             }
@@ -103,7 +207,7 @@ class ViewController: NSViewController {
     }
 
     func updateCounter() {
-        cancelButton.title = "Cancel (in \(timeout)s)"
+        cancelButton.title = "\(cancelTitle) (in \(timeout)s)"
     }
 
     override func viewDidLoad() {
@@ -112,60 +216,32 @@ class ViewController: NSViewController {
         if !sshAskpass.message.isEmpty {
             infoTextField.stringValue = sshAskpass.message
         }
+        let defaults = UserDefaults.standard
         switch self.sshAskpass.type {
-        case .confirmation:
-            passwordTextField.isHidden = true
-            if let controlView = keychainCheckBox.controlView {
-                controlView.isHidden = true
+        case .confirmation, .information:
+            if sshAskpass.type == .information {
+                okButton.isHidden = true
+                cancelTitle = "Close"
+                cancelButton.title = cancelTitle
             }
-
+            passwordTextField.isHidden = true
             okButton.keyEquivalent = "" // reset default behaviour
             cancelButton.keyEquivalent = "\r" // set to return key
-
-            // Start the counter, if asked for
-            if let timeoutString = ProcessInfo.processInfo.environment["SSH_ASKPASS_TIMEOUT"],
-               let timeoutValue = Int(timeoutString) {
-                self.timeout = timeoutValue
+            startCountdownIfAsked()
+        case .input:
+            // Password AutoFill: the user picks the account from Passwords.
+            let autoFill = defaults.bool(forKey: "autoFill")
+            if defaults.bool(forKey: "showPassword") {
+                addRevealButton()
             }
-
-            // Start the countdown if timeout is greater than zero
-            if self.timeout > 0 {
-                startCountdown()
+            if autoFill {
+                passwordTextField.contentType = .password
+                // room for the Passwords AutoFill popup that opens below the field
+                (passwordView.superview as? NSStackView)?.setCustomSpacing(44, after: passwordView)
             }
-        case .passphrase:
-            if sshAskpass.account.isEmpty {
-                keychainCheckBox.state = NSControl.StateValue.off
-                keychainCheckBox.isEnabled = false
-            }
-        case .password:
-            if sshAskpass.account.isEmpty {
-                keychainCheckBox.state = NSControl.StateValue.off
-                keychainCheckBox.isEnabled = false
-            }
-        case .badPassphrase:
-            break
-        case .inputConfirmation:
-            if let controlView = keychainCheckBox.controlView {
-                controlView.isHidden = true
-            }
-        case .information:
-            okButton.isHidden = true
-            cancelButton.title = "Close"
-            passwordTextField.isHidden = true
-            if let controlView = keychainCheckBox.controlView {
-                controlView.isHidden = true
-            }
-            okButton.keyEquivalent = "" // reset default behaviour
-            cancelButton.keyEquivalent = "\r" // set to return key
-        }
-        
-        if let obj = UserDefaults.standard.object(forKey: "useKeychain") {
-            if let useKeychain = obj as? Bool {
-                if (useKeychain) {
-                    keychainCheckBox.state = NSControl.StateValue.on
-                } else {
-                    keychainCheckBox.state = NSControl.StateValue.off
-                }
+            // "Save in keychain" and the pre-fill
+            if defaults.bool(forKey: "keychain") {
+                addSaveControls(account: sshAskpass.accountHint ?? "", autoFill: autoFill)
             }
         }
     }
@@ -175,59 +251,182 @@ class ViewController: NSViewController {
         exit(1)
     }
     
-    @IBAction func ok(_ sender: Any) {
-        if (sshAskpass.type == .passphrase || sshAskpass.type == .badPassphrase || sshAskpass.type == .password) && !sshAskpass.account.isEmpty && keychainCheckBox.state == NSControl.StateValue.on {
-            let status = sshKeychain.add(account: sshAskpass.account, password: passwordTextField.stringValue)
-
-            if status == errSecDuplicateItem {
-                ask(messageText: "Warning", informativeText: "A passphrase for \"\(sshAskpass.account)\" already exists in the keychain.\nDo you want to replace it?", okButtonTitle: "Replace", completionHandler: { (result) in
-                    if result == .alertFirstButtonReturn {
-                        let status = self.sshKeychain.delete(account: self.sshAskpass.account)
-                        if status == errSecSuccess {
-                            self.ok(self)
-                        } else {
-                            self.keychainError(status: status)
-                            return
-                        }
-                    }
-                })
-                return
-            } else if status != errSecSuccess {
-                keychainError(status: status)
-                return
-            }
+    // Unticked "Save in keychain" checkbox on the left of the button row;
+    // ticking it reveals the user@host field above the password, pre-filled
+    // from the prompt text if found. A value saved for that account only
+    // pre-fills the password field.
+    func addSaveControls(account: String, autoFill: Bool) {
+        let password = passwordView
+        guard let stack = password.superview as? NSStackView,
+              let index = stack.arrangedSubviews.firstIndex(of: password),
+              let buttons = cancelButton.superview as? NSStackView else {
+            return
         }
-        print(passwordTextField.stringValue)
+        // pre-filled: saved already, so the box starts ticked; unticking it
+        // and pressing OK deletes the entry
+        if let stored = loadPassword(account: account) {
+            passwordTextField.stringValue = stored
+            storedAccount = account
+        }
+        let saved = storedAccount != nil
+        let checkBox = NSButton(checkboxWithTitle: "Save in keychain", target: self, action: #selector(saveChanged(_:)))
+        checkBox.state = saved ? .on : .off
+        // a new row [checkbox ... Cancel OK] in place of the buttons
+        replace(buttons, withRow: [checkBox, buttons])
+        checkBox.setContentHuggingPriority(.defaultLow - 1, for: .horizontal)
+        buttons.setContentHuggingPriority(.required, for: .horizontal)
+        saveCheckBox = checkBox
+
+        let field = NSTextField(string: account)
+        field.placeholderString = "user@host"
+        field.isHidden = !saved
+        // above the password, as in a login form
+        stack.insertArrangedSubview(field, at: index)
+        if autoFill {
+            field.contentType = .username
+        }
+        field.widthAnchor.constraint(equalTo: password.widthAnchor).isActive = true
+        accountField = field
+    }
+
+    // A row [password field][eye] in place of the password field, and a plain
+    // field over the password field that shows the text while the eye is
+    // held. The password field keeps focus and the value.
+    func addRevealButton() {
+        let plain = NSTextField(string: "")
+        plain.isEditable = false
+        plain.isSelectable = false
+        plain.isBezeled = true
+        plain.bezelStyle = .squareBezel
+        plain.drawsBackground = true
+        plain.backgroundColor = .textBackgroundColor
+        plain.textColor = .textColor
+        plain.font = passwordTextField.font
+        plain.isHidden = true
+        plainTextField = plain
+
+        let eye = HoldButton(image: NSImage(systemSymbolName: "eye", accessibilityDescription: "Hold to show password")!,
+                             target: nil, action: nil)
+        eye.isBordered = false
+        eye.toolTip = "Hold to show password"
+        eye.onHold = { [weak self] show in self?.reveal(show) }
+        eye.setContentHuggingPriority(.required, for: .horizontal)
+
+        guard let row = replace(passwordTextField, withRow: [passwordTextField, eye]) else {
+            return
+        }
+        row.distribution = .fill
+        row.spacing = 6
+        passwordTextField.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        passwordRow = row
+
+        plain.translatesAutoresizingMaskIntoConstraints = false
+        // the empty plain field must not pull the password field narrow
+        plain.setContentHuggingPriority(.init(1), for: .horizontal)
+        plain.setContentCompressionResistancePriority(.init(1), for: .horizontal)
+        row.addSubview(plain) // not arranged: lies over the password field
+        NSLayoutConstraint.activate([
+            plain.leadingAnchor.constraint(equalTo: passwordTextField.leadingAnchor),
+            plain.trailingAnchor.constraint(equalTo: passwordTextField.trailingAnchor),
+            plain.topAnchor.constraint(equalTo: passwordTextField.topAnchor),
+            plain.bottomAnchor.constraint(equalTo: passwordTextField.bottomAnchor),
+        ])
+    }
+
+    // Puts a full-width horizontal row of views in place of view in its
+    // stack view. The row can hold view itself.
+    @discardableResult
+    func replace(_ view: NSView, withRow views: [NSView]) -> NSStackView? {
+        guard let stack = view.superview as? NSStackView,
+              let index = stack.arrangedSubviews.firstIndex(of: view) else {
+            return nil
+        }
+        stack.removeArrangedSubview(view)
+        view.removeFromSuperview()
+        let row = NSStackView(views: views)
+        row.orientation = .horizontal
+        row.alignment = .centerY
+        stack.insertArrangedSubview(row, at: index)
+        row.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+        return row
+    }
+
+    // The password field only turns transparent: it keeps focus and value
+    func reveal(_ show: Bool) {
+        plainTextField?.stringValue = show ? passwordTextField.stringValue : ""
+        plainTextField?.isHidden = !show
+        passwordTextField.alphaValue = show ? 0 : 1
+    }
+
+    @objc func saveChanged(_ sender: NSButton) {
+        accountField?.isHidden = sender.state != .on
+        fitWindow()
+    }
+
+    @IBAction func ok(_ sender: Any) {
+        if saveCheckBox?.state == .on, let account = accountField?.stringValue {
+            savePassword(account: account, password: password)
+        } else if let account = storedAccount {
+            deletePassword(account: account)
+        }
+        print(password)
         exit(0)
     }
-    
-    @IBAction func useKeychainChanged(_ sender: NSButtonCell) {
-        var useKeychain:Bool = false
-        if (sender.state == NSControl.StateValue.on) {
-            useKeychain = true
+
+    // Internet password for ssh://host with account user, in the login
+    // keychain.
+    func keychainItem(account: String) -> [CFString: Any]? {
+        guard let at = account.lastIndex(of: "@"), at != account.startIndex,
+              account.index(after: at) != account.endIndex else {
+            return nil
         }
-        UserDefaults.standard.set(useKeychain, forKey: "useKeychain")
+        return [
+            kSecClass: kSecClassInternetPassword,
+            kSecAttrProtocol: kSecAttrProtocolSSH,
+            kSecAttrServer: String(account[account.index(after: at)...]),
+            kSecAttrAccount: String(account[..<at]),
+        ]
     }
-    
-    func keychainError(status: OSStatus) {
-        error(messageText: "Keychain Error", informativeText: SecCopyErrorMessageString(status, nil)! as String)
+
+    func loadPassword(account: String) -> String? {
+        guard let item = keychainItem(account: account) else {
+            return nil
+        }
+        let query = item.merging([kSecReturnData: true, kSecMatchLimit: kSecMatchLimitOne]) { $1 }
+        var result: AnyObject?
+        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
+              let data = result as? Data else {
+            return nil
+        }
+        return String(data: data, encoding: .utf8)
     }
-    
-    func error(messageText: String, informativeText: String) {
-        let alert = NSAlert()
-        alert.messageText = messageText
-        alert.informativeText = informativeText
-        alert.icon = NSImage(named: cautionName)
-        alert.beginSheetModal(for: self.view.window!, completionHandler: nil)
+
+    // A failure only logs: the answer still goes to OpenSSH.
+    func savePassword(account: String, password: String) {
+        guard let item = keychainItem(account: account) else {
+            log("not saved, account is not user@host")
+            return
+        }
+        let value: [CFString: Any] = [
+            kSecValueData: password.data(using: .utf8)!,
+            kSecAttrLabel: "SSH \(account)",
+        ]
+        var status = SecItemUpdate(item as CFDictionary, value as CFDictionary)
+        if status == errSecItemNotFound {
+            status = SecItemAdd(item.merging(value) { $1 } as CFDictionary, nil)
+        }
+        log("save \(account)", status)
     }
-    
-    func ask(messageText: String, informativeText: String, okButtonTitle: String, completionHandler: ((NSApplication.ModalResponse) -> Void)? = nil) {
-        let alert = NSAlert()
-        alert.messageText = messageText
-        alert.informativeText = informativeText
-        alert.icon = NSImage(named: cautionName)
-        _ = alert.addButton(withTitle: okButtonTitle)
-        _ = alert.addButton(withTitle: "Cancel")
-        alert.beginSheetModal(for: self.view.window!, completionHandler: completionHandler)
+
+    func deletePassword(account: String) {
+        guard let item = keychainItem(account: account) else {
+            return
+        }
+        log("delete \(account)", SecItemDelete(item as CFDictionary))
+    }
+
+    func log(_ what: String, _ status: OSStatus? = nil) {
+        let detail = status.map { ": \($0) " + (SecCopyErrorMessageString($0, nil) as String? ?? "") } ?? ""
+        FileHandle.standardError.write("ssh-askpass: \(what)\(detail)\n".data(using: .utf8)!)
     }
 }
