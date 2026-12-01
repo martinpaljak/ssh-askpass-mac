@@ -12,7 +12,7 @@ Use it as the confirmation dialog for keys added with [ssh-add -c](https://man.o
 * `SSH_ASKPASS_TIMEOUT` cancels confirm and notice dialogs after N seconds, with a countdown on the button.
 * Tab and the arrow keys move the default button between Cancel and OK in confirm dialogs.
 * No Dock icon or menu bar, ever (`LSUIElement`). The window can't be minimized or resized.
-* The dialog shows on the current Space, also over a full-screen app.
+* The dialog shows on the current Space, also over a full-screen app, on the display with keyboard focus.
 * Closing the window and Cmd+Q mean **cancel**. Before, the close button left the process hanging and Cmd+Q exited 0, which confirms.
 * The dialog type comes only from `SSH_ASKPASS_PROMPT`. The original guessed it from 7 patterns of OpenSSH's prompt text.
 * The keychain only **pre-fills** the field. The original answered a matching prompt from the keychain with no dialog at all.
@@ -113,6 +113,7 @@ In the `com.hardssh.ssh-askpass-mac` domain. The booleans are all on by default:
 |---|---|---|---|
 | `delay` | integer, milliseconds | 500 | how long after the dialog comes up it disables the buttons and drops presses (in text input: Return, Enter and Escape only); `0` for none |
 | `timeout` | integer, seconds | 0, none | cancels Confirm and Notice dialogs after that time, as `SSH_ASKPASS_TIMEOUT` does; the variable wins when set |
+| `screen` | string | `focus` | the display the dialog opens on: `focus` the one with keyboard focus, or the pointer's one when the frontmost app has no window open; `mouse` the pointer's one; `main` the one with the menu bar in Displays settings |
 
 ```sh
 defaults write com.hardssh.ssh-askpass-mac autoFill -bool false   # off

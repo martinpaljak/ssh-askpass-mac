@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		80BBEF60215642E00075528C /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80BBEF5F215642E00075528C /* main.swift */; };
+		A1D1A5C0300000000000B001 /* DialogScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D1A5C0300000000000F001 /* DialogScreen.swift */; };
 		80CD09EC20D2A7410091E6DC /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80CD09EB20D2A7410091E6DC /* AppDelegate.swift */; };
 		80CD09EE20D2A7410091E6DC /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80CD09ED20D2A7410091E6DC /* ViewController.swift */; };
 		80CD09F020D2A7410091E6DC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 80CD09EF20D2A7410091E6DC /* Assets.xcassets */; };
@@ -20,6 +21,7 @@
 /* Begin PBXFileReference section */
 		80BBEF5F215642E00075528C /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		80CD09E820D2A7410091E6DC /* ssh-askpass.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "ssh-askpass.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1D1A5C0300000000000F001 /* DialogScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialogScreen.swift; sourceTree = "<group>"; };
 		80CD09EB20D2A7410091E6DC /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		80CD09ED20D2A7410091E6DC /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
 		80CD09EF20D2A7410091E6DC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -62,6 +64,7 @@
 			isa = PBXGroup;
 			children = (
 				80CD09EB20D2A7410091E6DC /* AppDelegate.swift */,
+				A1D1A5C0300000000000F001 /* DialogScreen.swift */,
 				80CD09ED20D2A7410091E6DC /* ViewController.swift */,
 				80CD09EF20D2A7410091E6DC /* Assets.xcassets */,
 				80CD09F120D2A7410091E6DC /* Main.storyboard */,
@@ -160,6 +163,7 @@
 				80CD09EE20D2A7410091E6DC /* ViewController.swift in Sources */,
 				80BBEF60215642E00075528C /* main.swift in Sources */,
 				80CD09EC20D2A7410091E6DC /* AppDelegate.swift in Sources */,
+				A1D1A5C0300000000000B001 /* DialogScreen.swift in Sources */,
 				A159339D276F4F25004B0BEC /* SSHAskpass.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

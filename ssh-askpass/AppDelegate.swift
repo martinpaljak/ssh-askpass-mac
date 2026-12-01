@@ -110,8 +110,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             window.level = .modalPanel
             // show it on the current Space, also over a full-screen app
             window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-            // Sets the window’s location to the center of the screen
-            window.center()
             window.makeKeyAndOrderFront(nil)
             window.orderFrontRegardless()
             // closing the window means cancel, not a process left waiting

@@ -71,7 +71,7 @@ class ViewController: NSViewController {
     override func viewWillAppear() {
         super.viewWillAppear()
         fitWindow()
-        view.window?.center()
+        view.window.map(DialogScreen.center)
     }
 
     // The window takes the size of its content, keeping its top edge: it

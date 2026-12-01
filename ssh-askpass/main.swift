@@ -34,9 +34,10 @@ let promptEnv = ProcessInfo.processInfo.environment["SSH_ASKPASS_PROMPT"];
 // Preferences when not set with defaults write, see README.md
 UserDefaults.standard.register(defaults: [
     "autoFill": true, "showPassword": true, "keychain": true, "clearClipboard": true,
-    "delay": 500, "delayRestart": true, "timeout": 0,
+    "delay": 500, "delayRestart": true, "timeout": 0, "screen": "focus",
 ])
 
+DialogScreen.choose()
 SSHAskpass.shared.setup(message: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "", promptEnv: promptEnv)
 
 _ = NSApplicationMain(CommandLine.argc, CommandLine.unsafeArgv)
