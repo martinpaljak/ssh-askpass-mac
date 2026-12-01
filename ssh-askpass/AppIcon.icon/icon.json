@@ -1,0 +1,12 @@
+{
+  "fill" : { "linear-gradient" : [ "srgb:0.98824,0.98824,0.99216,1.00000", "srgb:0.90196,0.92157,0.94902,1.00000" ] },
+  "groups" : [
+    { "layers" : [ { "glass" : true, "image-name" : "badge.svg", "name" : "badge" } ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 }, "translucency" : { "enabled" : false, "value" : 0.5 } },
+    { "layers" : [ { "glass" : false, "image-name" : "field.svg", "name" : "field" } ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.3 }, "translucency" : { "enabled" : false, "value" : 0.5 } },
+    { "layers" : [ { "glass" : false, "image-name-specializations" : [ { "value" : "titlebar.svg" }, { "appearance" : "dark", "value" : "titlebar-dark.svg" } ], "name" : "titlebar" } ],
+      "shadow" : { "kind" : "none", "opacity" : 0.5 }, "translucency" : { "enabled" : false, "value" : 0.5 } }
+  ],
+  "supported-platforms" : { "squares" : "shared" }
+}

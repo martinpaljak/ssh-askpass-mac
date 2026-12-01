@@ -13,6 +13,7 @@
 		80CD09EC20D2A7410091E6DC /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80CD09EB20D2A7410091E6DC /* AppDelegate.swift */; };
 		80CD09EE20D2A7410091E6DC /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80CD09ED20D2A7410091E6DC /* ViewController.swift */; };
 		80CD09F020D2A7410091E6DC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 80CD09EF20D2A7410091E6DC /* Assets.xcassets */; };
+		A1C0A1C0A1C0A1C0A1C0A1C1 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = A1C0A1C0A1C0A1C0A1C0A1C0 /* AppIcon.icon */; };
 		80CD09F320D2A7410091E6DC /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 80CD09F120D2A7410091E6DC /* Main.storyboard */; };
 		A159339D276F4F25004B0BEC /* SSHAskpass.swift in Sources */ = {isa = PBXBuildFile; fileRef = A159339C276F4F25004B0BEC /* SSHAskpass.swift */; };
 		A18C3F40294C760400038903 /* com.hardssh.ssh-askpass-mac.plist in Resources */ = {isa = PBXBuildFile; fileRef = A18C3F3F294C760400038903 /* com.hardssh.ssh-askpass-mac.plist */; };
@@ -27,6 +28,7 @@
 		80CD09EB20D2A7410091E6DC /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		80CD09ED20D2A7410091E6DC /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
 		80CD09EF20D2A7410091E6DC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A1C0A1C0A1C0A1C0A1C0A1C0 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		80CD09F220D2A7410091E6DC /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		80CD09F420D2A7410091E6DC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		80CD09F520D2A7410091E6DC /* ssh_askpass.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ssh_askpass.entitlements; sourceTree = "<group>"; };
@@ -70,6 +72,7 @@
 				A1D1A5C0300000000000F002 /* MessageView.swift */,
 				80CD09ED20D2A7410091E6DC /* ViewController.swift */,
 				80CD09EF20D2A7410091E6DC /* Assets.xcassets */,
+				A1C0A1C0A1C0A1C0A1C0A1C0 /* AppIcon.icon */,
 				80CD09F120D2A7410091E6DC /* Main.storyboard */,
 				80CD09F420D2A7410091E6DC /* Info.plist */,
 				80CD09F520D2A7410091E6DC /* ssh_askpass.entitlements */,
@@ -152,6 +155,7 @@
 				A18C3F40294C760400038903 /* com.hardssh.ssh-askpass-mac.plist in Resources */,
 				A19F8337294B6627005B91B3 /* set-ssh-askpass in Resources */,
 				80CD09F020D2A7410091E6DC /* Assets.xcassets in Resources */,
+				A1C0A1C0A1C0A1C0A1C0A1C1 /* AppIcon.icon in Resources */,
 				80CD09F320D2A7410091E6DC /* Main.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
