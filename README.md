@@ -60,14 +60,14 @@ make TEAMID=XXXXXXXXXX install
 
 ### Set `SSH_ASKPASS` for your session
 
-The Launch Agent sets `SSH_ASKPASS` and `SSH_ASKPASS_REQUIRE=force` with `launchctl setenv` at login, and restarts the system `ssh-agent` so it picks them up:
+The Launch Agent sets `SSH_ASKPASS` and `SSH_ASKPASS_REQUIRE=force` with `launchctl setenv` at login. launchd starts the system `ssh-agent` on first use, so the agent gets them too:
 
 ```sh
 ln -s /Applications/SSHAskpass.app/Contents/Resources/com.hardssh.ssh-askpass-mac.plist ~/Library/LaunchAgents/
 launchctl load -w ~/Library/LaunchAgents/com.hardssh.ssh-askpass-mac.plist
 ```
 
-Restart your terminal app afterwards. Coming from the original app? Unload and remove `~/Library/LaunchAgents/at.zronek.lukas.ssh-askpass.plist` first.
+Restart your terminal app afterwards. An `ssh-agent` that already runs keeps the old environment until you log in again; macOS does not let you restart it with `launchctl`. Coming from the original app? Unload and remove `~/Library/LaunchAgents/at.zronek.lukas.ssh-askpass.plist` first.
 
 Skip this if only one program needs the dialog and sets `SSH_ASKPASS` in its own environment.
 

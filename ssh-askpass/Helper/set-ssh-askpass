@@ -7,4 +7,3 @@
 
 launchctl setenv SSH_ASKPASS /Applications/SSHAskpass.app/Contents/MacOS/ssh-askpass
 launchctl setenv SSH_ASKPASS_REQUIRE force
-launchctl stop com.openssh.ssh-agent
