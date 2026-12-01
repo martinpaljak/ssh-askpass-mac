@@ -162,33 +162,43 @@ class ViewController: NSViewController {
         }
     }
 
-    // Tab, left arrow and right arrow: they move the default button
-    static let switchKeys: [UInt16] = [48, 123, 124]
+    // The keys that move the default button
+    static let switchKeys: Set<Key> = [.tab, .left, .right]
 
-    // Handle tab key, even if navigation disabled in settings.
+    // In a confirm dialog: Left makes Cancel the default button, Right makes
+    // OK the default, Tab switches between them. Wherever the focus is, also
+    // with keyboard navigation turned off in System Settings. In the other
+    // dialogs Tab puts the focus back on the field or the button.
     override func keyDown(with event: NSEvent) {
-        guard Self.switchKeys.contains(event.keyCode) else {
+        guard let key = event.key, Self.switchKeys.contains(key) else {
             super.keyDown(with: event)
             return
         }
-
-        if (self.sshAskpass.type == .confirmation) {
-            if self.timeout > 0 {
-                timer?.invalidate()
-                timer = nil
-                cancelButton.title = cancelTitle
+        guard sshAskpass.type == .confirmation else {
+            if key == .tab {
+                focus()
             }
-            // switch from the default button, wherever the focus is
-            if cancelButton.keyEquivalent == "\r" {
-                self.view.window?.makeFirstResponder(okButton)
-                cancelButton.keyEquivalent = ""
-                okButton.keyEquivalent = "\r"
-            } else {
-                self.view.window?.makeFirstResponder(cancelButton)
-                okButton.keyEquivalent = ""
-                cancelButton.keyEquivalent = "\r"
-            }
+            return
         }
+        if timeout > 0 {
+            timer?.invalidate()
+            timer = nil
+            cancelButton.title = cancelTitle
+        }
+        let ok: Bool
+        switch key {
+        case .left: ok = false
+        case .right: ok = true
+        default: ok = okButton.keyEquivalent != "\r"
+        }
+        setDefault(ok: ok)
+        view.window?.makeFirstResponder(ok ? okButton : cancelButton)
+    }
+
+    // The default button answers Return: OK, or Cancel
+    func setDefault(ok: Bool) {
+        okButton.keyEquivalent = ok ? "\r" : ""
+        cancelButton.keyEquivalent = ok ? "" : "\r"
     }
 
     // Seconds until the dialog cancels itself: SSH_ASKPASS_TIMEOUT if set
@@ -230,8 +240,7 @@ class ViewController: NSViewController {
                 cancelButton.title = cancelTitle
             }
             passwordTextField.isHidden = true
-            okButton.keyEquivalent = "" // reset default behaviour
-            cancelButton.keyEquivalent = "\r" // set to return key
+            setDefault(ok: false)
             startCountdownIfAsked()
         case .input:
             // Password AutoFill: the user picks the account from Passwords.

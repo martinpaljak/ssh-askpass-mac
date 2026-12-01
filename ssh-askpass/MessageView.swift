@@ -84,7 +84,7 @@ enum MessageView {
 private final class MessageTextView: NSTextView {
     override func keyDown(with event: NSEvent) {
         let modifiers = event.modifierFlags.intersection([.shift, .control, .option, .command])
-        if ViewController.switchKeys.contains(event.keyCode) && modifiers.isEmpty {
+        if let key = event.key, ViewController.switchKeys.contains(key), modifiers.isEmpty {
             nextResponder?.keyDown(with: event)
         } else {
             super.keyDown(with: event)

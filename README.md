@@ -11,7 +11,7 @@ Use it as the confirmation dialog for keys added with [ssh-add -c](https://man.o
 * Monospace message font, so fingerprints and key details line up.
 * The message is selectable and keeps its lines: a PEM certificate shows as is. Lines over 100 columns wrap. A message too high for 85% of the screen scrolls, with the scroll bar always shown.
 * `SSH_ASKPASS_TIMEOUT` cancels confirm and notice dialogs after N seconds, with a countdown on the button.
-* Tab and the arrow keys move the default button between Cancel and OK in confirm dialogs, also after a click in the message.
+* In confirm dialogs the arrow keys and Tab move the default button, also after a click in the message (see [How it is launched](#how-it-is-launched)).
 * No Dock icon or menu bar, ever (`LSUIElement`). The window can't be minimized or resized.
 * The dialog shows on the current Space, also over a full-screen app, on the display with keyboard focus.
 * Closing the window and Cmd+Q mean **cancel**. Before, the close button left the process hanging and Cmd+Q exited 0, which confirms.
@@ -81,7 +81,7 @@ OpenSSH runs `ssh-askpass "<prompt text>"` and sets `SSH_ASKPASS_PROMPT` (OpenSS
 | `none` | `ssh` while waiting for a FIDO key touch | Notice | **Close** | none | always 1 |
 | unset or other | `ssh` and `ssh-add`: passphrases, passwords, the host key question | Text input | Cancel, **OK** | the typed text | OK: 0, otherwise 1 |
 
-* **Bold** is the default button (Return). In Confirm, Tab and the arrow keys move the default to OK and back.
+* **Bold** is the default button (Return). In Confirm, Right moves the default to OK, Left back to Cancel, Tab switches.
 * Esc, the window's close button, Cmd+Q and a timeout all mean cancel: exit 1.
 * `SSH_ASKPASS_TIMEOUT=<seconds>` cancels Confirm and Notice dialogs after that time, with a countdown on the button. Unset, the [`timeout` preference](#preferences) applies; `0` means no countdown. Moving the default button in Confirm stops the countdown. Text input ignores it.
 * For the first 500 ms the buttons are disabled and the dialog drops keyboard events and mouse presses, so a Return or a click meant for another app doesn't answer it. Each dropped event starts the 500 ms again: keep typing, or hold a key, and the dialog stays locked until you pause. Return, Enter and Escape answer when you release them, and only after a press the dialog saw. Text input drops only Return, Enter and Escape; what you type goes to the password field from the start. See the [`delay` and `delayRestart` preferences](#preferences).
