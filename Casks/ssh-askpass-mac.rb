@@ -16,6 +16,14 @@ cask "ssh-askpass-mac" do
 
   app "SSHAskpass.app"
 
+  # launchd refuses a quarantined plist, also through the symlink.
+  postflight do
+    system_command "/usr/bin/xattr",
+                   args:         ["-d", "com.apple.quarantine",
+                                  "#{appdir}/SSHAskpass.app/Contents/Resources/com.hardssh.ssh-askpass-mac.plist"],
+                   must_succeed: false
+  end
+
   uninstall launchctl: "com.hardssh.ssh-askpass-mac"
 
   zap trash: [
