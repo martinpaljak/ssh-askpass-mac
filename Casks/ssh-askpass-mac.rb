@@ -12,7 +12,7 @@ cask "ssh-askpass-mac" do
   desc "Passphrase and confirmation dialog for OpenSSH on macOS"
   homepage "https://github.com/martinpaljak/ssh-askpass-mac"
 
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "SSHAskpass.app"
 
