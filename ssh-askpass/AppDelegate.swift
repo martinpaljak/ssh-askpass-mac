@@ -117,7 +117,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 exit(1)
             }
         }
-        // LSUIElement in Info.plist keeps the app out of the Dock and the menu bar
+        // LSUIElement in Info.plist starts the app as a utility; with the window
+        // up, show it in the Dock and the app switcher while the dialog waits
+        NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
     }
 
