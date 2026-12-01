@@ -70,6 +70,7 @@ class ViewController: NSViewController {
 
     override func viewWillAppear() {
         super.viewWillAppear()
+        MessageView.replace(infoTextField, on: DialogScreen.chosen)
         fitWindow()
         view.window.map(DialogScreen.center)
     }
@@ -154,16 +155,19 @@ class ViewController: NSViewController {
         case .confirmation, .information:
             self.view.window?.makeFirstResponder(cancelButton)
         case .input:
-            if !(self.view.window?.firstResponder is NSText) {
+            // a field already being edited keeps the focus; the message view does not
+            if !((self.view.window?.firstResponder as? NSText)?.delegate is NSTextField) {
                 self.view.window?.makeFirstResponder(passwordTextField)
             }
         }
     }
 
+    // Tab, left arrow and right arrow: they move the default button
+    static let switchKeys: [UInt16] = [48, 123, 124]
+
     // Handle tab key, even if navigation disabled in settings.
     override func keyDown(with event: NSEvent) {
-        let switchers: [UInt16] = [48, 123, 124] // tab, left arrow, right arrow
-        guard switchers.contains(event.keyCode) else {
+        guard Self.switchKeys.contains(event.keyCode) else {
             super.keyDown(with: event)
             return
         }
@@ -174,7 +178,8 @@ class ViewController: NSViewController {
                 timer = nil
                 cancelButton.title = cancelTitle
             }
-            if self.view.window?.firstResponder === cancelButton {
+            // switch from the default button, wherever the focus is
+            if cancelButton.keyEquivalent == "\r" {
                 self.view.window?.makeFirstResponder(okButton)
                 cancelButton.keyEquivalent = ""
                 okButton.keyEquivalent = "\r"

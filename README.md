@@ -9,8 +9,9 @@ Use it as the confirmation dialog for keys added with [ssh-add -c](https://man.o
 ## Changes in this fork
 
 * Monospace message font, so fingerprints and key details line up.
+* The message is selectable and keeps its lines: a PEM certificate shows as is. Lines over 100 columns wrap. A message too high for 85% of the screen scrolls, with the scroll bar always shown.
 * `SSH_ASKPASS_TIMEOUT` cancels confirm and notice dialogs after N seconds, with a countdown on the button.
-* Tab and the arrow keys move the default button between Cancel and OK in confirm dialogs.
+* Tab and the arrow keys move the default button between Cancel and OK in confirm dialogs, also after a click in the message.
 * No Dock icon or menu bar, ever (`LSUIElement`). The window can't be minimized or resized.
 * The dialog shows on the current Space, also over a full-screen app, on the display with keyboard focus.
 * Closing the window and Cmd+Q mean **cancel**. Before, the close button left the process hanging and Cmd+Q exited 0, which confirms.

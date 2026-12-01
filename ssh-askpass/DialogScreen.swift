@@ -14,7 +14,8 @@ enum DialogScreen {
         case focus, mouse, main
     }
 
-    private static var chosen: NSScreen?
+    // The chosen screen; nil before choose() or if no screen matched
+    private(set) static var chosen: NSScreen?
 
     // Call once in main.swift, before the app comes to the front: after that,
     // the frontmost app and the focus screen are this app's own.
